@@ -68,13 +68,10 @@ export default function App() {
   };
 
   // Student header updates
-  const handleStudentChange = (key: keyof LabExerciseState['student'], value: string) => {
+  const handleStudentChange = (newStudent: LabExerciseState['student']) => {
     setLabState((prev) => ({
       ...prev,
-      student: {
-        ...prev.student,
-        [key]: value,
-      },
+      student: newStudent,
     }));
   };
 
