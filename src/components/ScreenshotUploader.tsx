@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Upload, Image as ImageIcon, Trash2, Eye, Clipboard, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Upload, Image as ImageIcon, Trash2, Eye, Clipboard, CheckCircle2 } from 'lucide-react';
 
 interface ScreenshotUploaderProps {
   id: string;
@@ -10,7 +10,48 @@ interface ScreenshotUploaderProps {
   onOpenZoom?: (imageUrl: string, title: string) => void;
   noteValue?: string;
   onNoteChange?: (note: string) => void;
-  recommendedAspect?: string;
+}
+
+// Compress and resize images client-side to prevent localStorage overflow and maintain crisp PDF exports
+function compressImage(file: File | Blob, maxWidth = 1200, maxHeight = 800, quality = 0.88): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth || height > maxHeight) {
+          const ratio = Math.min(maxWidth / width, maxHeight / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(event.target?.result as string);
+          return;
+        }
+
+        // Draw with high quality smoothing
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Convert to optimized JPEG data URL
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve(compressedDataUrl);
+      };
+      img.onerror = () => reject(new Error('Failed to load image for processing'));
+      img.src = event.target?.result as string;
+    };
+    reader.onerror = (err) => reject(err);
+    reader.readAsDataURL(file);
+  });
 }
 
 export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
@@ -25,6 +66,7 @@ export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [pastePrompt, setPastePrompt] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -53,20 +95,28 @@ export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
     return () => window.removeEventListener('paste', handlePaste);
   }, [pastePrompt]);
 
-  const processFile = (file: File) => {
+  const processFile = async (file: File | Blob) => {
     if (!file.type.startsWith('image/')) {
       alert('Please upload an image file (PNG, JPG, JPEG, WEBP, etc.).');
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target?.result as string;
-      if (result) {
-        onChange(result);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      setIsProcessing(true);
+      const optimizedDataUrl = await compressImage(file, 1200, 800, 0.88);
+      onChange(optimizedDataUrl);
+    } catch (err) {
+      console.error('Error processing image:', err);
+      // Fallback to raw reader
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        if (result) onChange(result);
+      };
+      reader.readAsDataURL(file);
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -103,7 +153,7 @@ export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
   };
 
   return (
-    <div className="my-3 screenshot-block">
+    <div className="my-2 screenshot-block">
       <input
         ref={fileInputRef}
         type="file"
@@ -123,92 +173,91 @@ export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
           onClick={() => fileInputRef.current?.click()}
           onFocus={() => setPastePrompt(true)}
           onBlur={() => setPastePrompt(false)}
-          className={`relative border-2 border-dashed rounded-md p-6 text-center transition-all cursor-pointer select-none bg-slate-50/70 hover:bg-slate-100/90 ${
+          className={`relative border-2 border-dashed rounded p-3 text-center transition-all cursor-pointer select-none bg-slate-50/70 hover:bg-slate-100/90 ${
             isDragging
               ? 'border-blue-600 bg-blue-50/50 scale-[0.99]'
               : 'border-slate-300 hover:border-slate-400'
-          } focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600`}
+          } focus:outline-none focus:ring-1 focus:ring-blue-600`}
         >
-          <div className="flex flex-col items-center justify-center space-y-2 py-4">
-            <div className="w-12 h-12 rounded-full bg-slate-200/80 flex items-center justify-center text-slate-600">
-              <ImageIcon className="w-6 h-6 stroke-[1.5]" />
+          <div className="flex flex-col items-center justify-center space-y-1.5 py-1">
+            <div className="w-8 h-8 rounded-full bg-slate-200/80 flex items-center justify-center text-slate-600">
+              <ImageIcon className="w-4 h-4 stroke-[1.5]" />
             </div>
 
-            <div className="space-y-1">
-              <p className="text-sm font-semibold tracking-wider text-slate-700 uppercase">
-                PASTE SCREENSHOT HERE
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold tracking-wider text-slate-700 uppercase">
+                {isProcessing ? 'Processing image...' : 'PASTE SCREENSHOT HERE'}
               </p>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
                 {subtext}
               </p>
             </div>
 
             {/* Action options */}
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white border border-slate-200 shadow-2xs font-medium text-slate-700">
-                <Upload className="w-3.5 h-3.5 text-blue-600" /> Browse File
+            <div className="pt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-600">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 shadow-2xs font-medium text-slate-700">
+                <Upload className="w-3 h-3 text-blue-600" /> Browse File
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-white border border-slate-200 shadow-2xs font-medium text-slate-700">
-                <Clipboard className="w-3.5 h-3.5 text-emerald-600" /> Press Ctrl+V to Paste
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 shadow-2xs font-medium text-slate-700">
+                <Clipboard className="w-3 h-3 text-emerald-600" /> Ctrl+V to Paste
               </span>
-              <span className="text-[11px] text-slate-400">or drag & drop image</span>
             </div>
           </div>
         </div>
       ) : (
-        <div className="border border-slate-300 rounded-md bg-white p-3 shadow-2xs">
-          <div className="relative group rounded overflow-hidden bg-slate-900/5 border border-slate-200">
+        <div className="border border-slate-300 rounded bg-white p-2 shadow-2xs">
+          <div className="relative group rounded overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">
             <img
               src={value}
               alt={title}
-              className="w-full max-h-[380px] object-contain mx-auto block bg-white"
+              className="w-auto h-40 sm:h-44 max-h-44 object-contain mx-auto block bg-white"
             />
 
             {/* Screen overlay actions */}
-            <div className="absolute top-2 right-2 flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition-opacity print:hidden">
+            <div className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity print:hidden">
               {onOpenZoom && (
                 <button
                   type="button"
                   onClick={() => onOpenZoom(value, title)}
-                  className="px-2.5 py-1 bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-medium rounded shadow flex items-center gap-1 backdrop-blur-sm"
+                  className="px-2 py-0.5 bg-slate-900/80 hover:bg-slate-900 text-white text-[11px] font-medium rounded shadow flex items-center gap-1 backdrop-blur-sm"
                   title="View Full Size"
                 >
-                  <Eye className="w-3.5 h-3.5" /> Fullscreen
+                  <Eye className="w-3 h-3" /> Fullscreen
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-2.5 py-1 bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-medium rounded shadow flex items-center gap-1 backdrop-blur-sm"
+                className="px-2 py-0.5 bg-slate-900/80 hover:bg-slate-900 text-white text-[11px] font-medium rounded shadow flex items-center gap-1 backdrop-blur-sm"
                 title="Replace Screenshot"
               >
-                <Upload className="w-3.5 h-3.5" /> Replace
+                <Upload className="w-3 h-3" /> Replace
               </button>
               <button
                 type="button"
                 onClick={handleRemove}
-                className="px-2.5 py-1 bg-rose-700/90 hover:bg-rose-800 text-white text-xs font-medium rounded shadow flex items-center gap-1 backdrop-blur-sm"
+                className="px-2 py-0.5 bg-rose-700/90 hover:bg-rose-800 text-white text-[11px] font-medium rounded shadow flex items-center gap-1 backdrop-blur-sm"
                 title="Remove Screenshot"
               >
-                <Trash2 className="w-3.5 h-3.5" /> Remove
+                <Trash2 className="w-3 h-3" /> Remove
               </button>
             </div>
 
             {/* Attached status badge */}
-            <div className="absolute bottom-2 left-2 bg-emerald-700/90 text-white text-[11px] font-medium px-2 py-0.5 rounded shadow-2xs flex items-center gap-1 backdrop-blur-sm print:hidden">
-              <CheckCircle2 className="w-3 h-3" /> Screenshot Attached
+            <div className="absolute bottom-1.5 left-1.5 bg-emerald-700/90 text-white text-[10px] font-medium px-1.5 py-0.5 rounded shadow-2xs flex items-center gap-1 backdrop-blur-sm print:hidden">
+              <CheckCircle2 className="w-2.5 h-2.5" /> Attached
             </div>
           </div>
 
-          {/* Optional Caption / Note for cadet */}
+          {/* Optional Caption / Note */}
           {onNoteChange && (
-            <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500 whitespace-nowrap">Caption/Note:</span>
+            <div className="mt-1.5 pt-1 border-t border-slate-100 flex items-center gap-2">
+              <span className="text-[11px] font-medium text-slate-500 whitespace-nowrap">Note:</span>
               <input
                 type="text"
                 value={noteValue || ''}
                 onChange={(e) => onNoteChange(e.target.value)}
-                className="w-full text-xs px-2 py-1 bg-slate-50 border border-slate-200 rounded text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600"
+                className="w-full text-xs px-2 py-0.5 bg-slate-50 border border-slate-200 rounded text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-600"
               />
             </div>
           )}
