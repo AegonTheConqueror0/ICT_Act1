@@ -1,0 +1,6 @@
+{
+  "name": "ICT Lab 1 - Computer Familiarization & Data Processing",
+  "description": "Interactive Maritime ICT Prelim Laboratory Exercise 1 for BSMT cadets with answer inputs, screenshot attachments, interactive spreadsheet calculation, auto-save, and PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
