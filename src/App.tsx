@@ -14,9 +14,9 @@ import { ChecklistSection } from './components/ChecklistSection';
 import { ImageViewModal } from './components/ImageViewModal';
 import { AutoTextarea } from './components/AutoTextarea';
 import { exportToPdf } from './utils/pdfGenerator';
-import { Ship, ShieldCheck, Clock, CheckCircle2 } from 'lucide-react';
+import { Ship, ShieldCheck, Clock, CheckCircle2, Calculator, AlertTriangle, FileSpreadsheet } from 'lucide-react';
 
-const LOCAL_STORAGE_KEY = 'hcdc_ict_lab1_progress_v3';
+const LOCAL_STORAGE_KEY = 'hcdc_ict_lab1_progress_v4';
 
 export default function App() {
   const [labState, setLabState] = useState<LabExerciseState>(() => {
@@ -174,7 +174,7 @@ export default function App() {
         duration: '3 Hours | Applications, Document Prep & Data Processing',
       },
       answers: {
-        activity1: `1. Creating folders before starting ensures all generated documents, raw datasets, and evidence files are organized in dedicated directories, preventing loss or accidental overwriting.\n2. Saving all files directly to the Desktop creates extreme visual clutter, slows system navigation, increases risk of accidental deletion, and hinders audit trails during ship inspections.\n3. Clear and meaningful folder/file names allow watch officers, chief mates, or relieving cadets to instantly locate specific vessel records without guessing contents or opening unnecessary files.`,
+        activity1: `1. Creating folders before beginning ensures all generated documents, raw datasets, and evidence files are organized in dedicated directories, preventing loss or accidental overwriting.\n2. Saving all files directly to the Desktop creates extreme visual clutter, slows system navigation, increases risk of accidental deletion, and hinders audit trails during ship inspections.\n3. Clear and meaningful folder/file names allow watch officers, chief mates, or relieving cadets to instantly locate specific vessel records without guessing contents or opening unnecessary files.`,
         activity2: `1. Appropriate filenames (e.g., ICT_Observation_DelaCruz) ensure clear versioning, prevent overwriting official ship logs, and facilitate rapid retrieval in maritime document management systems.\n2. Shipboard documents must follow standardized formatting and high readability so master officers, port state control (PSC), and relieving crew can verify vessel readiness and safety observations without ambiguity.`,
         activity4: `1. Located Error: In the raw instructor dataset, row 2 (USB Drives) calculated Total as 20 instead of 25 because the formula only added Bridge (8) and Engine Room (12), inadvertently omitting Crew Area (5). Consequently, the status displayed 'LOW' (20 <= 20) instead of 'SUFFICIENT' (25 >= 20).\n2. Verification: Corrected the dynamic formula to =SUM(B3:D3) across all inventory rows, re-summed 8 + 12 + 5 = 25, which exceeds the minimum threshold of 20, correctly updating status to SUFFICIENT.`,
         reflection: `1. Entering raw data is simply recording unformatted, standalone figures into cells. Processing data converts those raw numbers into actionable vessel intelligence using mathematical formulas (=SUM) and logical operators (=IF) to assess stock sufficiency.\n2. Submitting unchecked or erroneous records in a real shipboard scenario can cause critical spare shortages mid-voyage, failed Port State Control (PSC) audits, compromised navigational safety, or inaccurate master log submissions during maritime operations.`,
@@ -235,7 +235,7 @@ export default function App() {
   const handleSaveManual = async () => {
     try {
       setIsGeneratingPdf(true);
-      showToast('Saving progress and rendering high-resolution PDF...');
+      showToast('Preparing and rendering 6-page high-resolution PDF...');
       
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(labState));
@@ -253,7 +253,7 @@ export default function App() {
       showToast('Output saved and PDF downloaded successfully.');
     } catch (err) {
       console.error('PDF export issue encountered:', err);
-      showToast('PDF generator error. Opening print dialog...');
+      showToast('Direct PDF export encountered an error. Opening print preview...');
       window.print();
     } finally {
       setIsGeneratingPdf(false);
@@ -288,21 +288,21 @@ export default function App() {
         {/* ========================================================================= */}
         {/* PAGE 1: Laboratory Overview, Objectives, Shipboard Scenario & Safety     */}
         {/* ========================================================================= */}
-        <div className="lab-page-container print-page-break mb-8 pb-4 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
+        <div className="lab-page-container print-page-break mb-10 pb-6 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
           <LabHeader student={labState.student} onChange={handleStudentChange} />
 
           {/* Section 1: Laboratory Overview */}
-          <section className="mb-4">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-0.5 mb-2">
+          <section className="mb-5">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-1 mb-2">
               1. Laboratory Overview
             </h3>
-            <p className="text-xs text-slate-800 leading-relaxed mb-2.5 text-justify">
+            <p className="text-xs text-slate-800 leading-relaxed mb-3 text-justify">
               This laboratory exercise introduces students to the basic use of computer applications and information processing in a practical setting. Tasks follow a shipboard context to demonstrate how basic computer skills are applied when preparing, organizing, and processing vessel records.
             </p>
 
             {/* Instruction Protocol Box */}
-            <div className="border border-blue-900/30 bg-blue-50/60 p-2.5 rounded-xs text-center">
-              <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider block mb-1">
+            <div className="border border-blue-900/30 bg-blue-50/60 p-3 rounded-xs text-center">
+              <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider block mb-1.5">
                 Instruction Protocol: This is a hands-on laboratory exercise.
               </span>
               <div className="font-bold text-xs text-[#0A2540] tracking-wider uppercase flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
@@ -320,11 +320,11 @@ export default function App() {
           </section>
 
           {/* Section 2: Learning Objectives */}
-          <section className="mb-4">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-0.5 mb-1.5">
+          <section className="mb-5">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-1 mb-2">
               2. Learning Objectives
             </h3>
-            <p className="text-xs text-slate-800 mb-1 font-medium">
+            <p className="text-xs text-slate-800 mb-1.5 font-medium">
               At the end of this exercise, students should be able to:
             </p>
             <ol className="list-decimal list-inside space-y-1 text-xs text-slate-800 pl-1">
@@ -338,8 +338,8 @@ export default function App() {
           </section>
 
           {/* Section 3: Shipboard Context & Safety Rules */}
-          <section className="mb-4">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-0.5 mb-2">
+          <section className="mb-5">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-1 mb-2">
               3. Shipboard Context & Safety Rules
             </h3>
 
@@ -354,7 +354,7 @@ export default function App() {
               </p>
             </div>
 
-            {/* Safety Reminder Box (Orange Header) */}
+            {/* Safety Reminder Box */}
             <div className="border border-amber-600 rounded-xs overflow-hidden bg-white">
               <div className="bg-[#C2410C] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-amber-200" />
@@ -394,16 +394,16 @@ export default function App() {
           </section>
 
           {/* Page 1 Footer */}
-          <div className="border-t border-slate-300 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          <div className="border-t border-slate-300 pt-2.5 flex items-center justify-between text-[11px] text-slate-500 font-mono">
             <span>ICT Lab 1 • Maritime Information Systems</span>
-            <span>Page 1 of 5</span>
+            <span>Page 1 of 6</span>
           </div>
         </div>
 
         {/* ========================================================================= */}
         {/* PAGE 2: Time Plan & Activity 1                                            */}
         {/* ========================================================================= */}
-        <div className="lab-page-container print-page-break mb-8 pb-4 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
+        <div className="lab-page-container print-page-break mb-10 pb-6 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
           <div className="flex items-center justify-between text-xs font-bold text-slate-800 border-b border-slate-900 pb-1 mb-3">
             <span className="tracking-wide">ICT – Software Applications & Network Systems</span>
             <span className="tracking-wide">BSMT</span>
@@ -411,7 +411,7 @@ export default function App() {
 
           {/* Section 4: Laboratory Time Plan */}
           <section className="mb-4">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-0.5 mb-2 flex items-center gap-1.5">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b border-slate-300 pb-1 mb-2 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#0A2540]" />
               <span>4. Laboratory Time Plan</span>
             </h3>
@@ -427,39 +427,39 @@ export default function App() {
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   <tr>
-                    <td className="px-3 py-1 font-mono text-slate-700 border-r border-slate-200">000–015 min</td>
-                    <td className="px-3 py-1 text-slate-800 border-r border-slate-200">Briefing and workstation familiarization</td>
-                    <td className="px-3 py-1 text-slate-700">Workstation readiness</td>
+                    <td className="px-3 py-1.5 font-mono text-slate-700 border-r border-slate-200">000–015 min</td>
+                    <td className="px-3 py-1.5 text-slate-800 border-r border-slate-200">Briefing and workstation familiarization</td>
+                    <td className="px-3 py-1.5 text-slate-700">Workstation readiness</td>
                   </tr>
                   <tr className="bg-slate-50/50">
-                    <td className="px-3 py-1 font-mono text-slate-700 border-r border-slate-200">015–040 min</td>
-                    <td className="px-3 py-1 text-slate-800 border-r border-slate-200 font-medium">Activity 1: Workstation & File Familiarization</td>
-                    <td className="px-3 py-1 text-slate-700">Folder structure setup</td>
+                    <td className="px-3 py-1.5 font-mono text-slate-700 border-r border-slate-200">015–040 min</td>
+                    <td className="px-3 py-1.5 text-slate-800 border-r border-slate-200 font-medium">Activity 1: Workstation & File Familiarization</td>
+                    <td className="px-3 py-1.5 text-slate-700">Folder structure setup</td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-1 font-mono text-slate-700 border-r border-slate-200">040–075 min</td>
-                    <td className="px-3 py-1 text-slate-800 border-r border-slate-200 font-medium">Activity 2: Shipboard Document Preparation</td>
-                    <td className="px-3 py-1 text-slate-700">Formatted observation report</td>
+                    <td className="px-3 py-1.5 font-mono text-slate-700 border-r border-slate-200">040–075 min</td>
+                    <td className="px-3 py-1.5 text-slate-800 border-r border-slate-200 font-medium">Activity 2: Shipboard Document Preparation</td>
+                    <td className="px-3 py-1.5 text-slate-700">Formatted observation report</td>
                   </tr>
                   <tr className="bg-slate-50/50">
-                    <td className="px-3 py-1 font-mono text-slate-700 border-r border-slate-200">075–125 min</td>
-                    <td className="px-3 py-1 text-slate-800 border-r border-slate-200 font-medium">Activity 3: Basic Data Processing</td>
-                    <td className="px-3 py-1 text-slate-700">Calculated spreadsheet</td>
+                    <td className="px-3 py-1.5 font-mono text-slate-700 border-r border-slate-200">075–125 min</td>
+                    <td className="px-3 py-1.5 text-slate-800 border-r border-slate-200 font-medium">Activity 3: Basic Data Processing</td>
+                    <td className="px-3 py-1.5 text-slate-700">Calculated spreadsheet</td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-1 font-mono text-slate-700 border-r border-slate-200">125–150 min</td>
-                    <td className="px-3 py-1 text-slate-800 border-r border-slate-200 font-medium">Activity 4: Find and Correct the Problem</td>
-                    <td className="px-3 py-1 text-slate-700">Error-corrected dataset</td>
+                    <td className="px-3 py-1.5 font-mono text-slate-700 border-r border-slate-200">125–150 min</td>
+                    <td className="px-3 py-1.5 text-slate-800 border-r border-slate-200 font-medium">Activity 4: Find and Correct the Problem</td>
+                    <td className="px-3 py-1.5 text-slate-700">Error-corrected dataset</td>
                   </tr>
                   <tr className="bg-slate-50/50">
-                    <td className="px-3 py-1 font-mono text-slate-700 border-r border-slate-200">150–170 min</td>
-                    <td className="px-3 py-1 text-slate-800 border-r border-slate-200 font-medium">Activity 5: Final Organization & Verification</td>
-                    <td className="px-3 py-1 text-slate-700">Verified file directory</td>
+                    <td className="px-3 py-1.5 font-mono text-slate-700 border-r border-slate-200">150–170 min</td>
+                    <td className="px-3 py-1.5 text-slate-800 border-r border-slate-200 font-medium">Activity 5: Final Organization & Verification</td>
+                    <td className="px-3 py-1.5 text-slate-700">Verified file directory</td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-1 font-mono text-slate-700 border-r border-slate-200">170–180 min</td>
-                    <td className="px-3 py-1 text-slate-800 border-r border-slate-200">Submission & Return Demonstration</td>
-                    <td className="px-3 py-1 text-slate-700">Final check & evaluation</td>
+                    <td className="px-3 py-1.5 font-mono text-slate-700 border-r border-slate-200">170–180 min</td>
+                    <td className="px-3 py-1.5 text-slate-800 border-r border-slate-200">Submission & Return Demonstration</td>
+                    <td className="px-3 py-1.5 text-slate-700">Final check & evaluation</td>
                   </tr>
                 </tbody>
               </table>
@@ -468,7 +468,7 @@ export default function App() {
 
           {/* Section 5: Activity 1 – Workstation and File Familiarization */}
           <section className="mb-4">
-            <div className="border-b-2 border-slate-900 pb-0.5 mb-2 flex items-center justify-between">
+            <div className="border-b-2 border-slate-900 pb-1 mb-2.5 flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
                 5. Activity 1 – Workstation and File Familiarization
               </h3>
@@ -478,7 +478,7 @@ export default function App() {
             {/* 5.1 Procedure */}
             <div className="mb-2">
               <h4 className="text-xs font-bold text-slate-900 mb-1">5.1 Procedure</h4>
-              <ol className="list-decimal list-inside space-y-0.5 text-xs text-slate-800 pl-1">
+              <ol className="list-decimal list-inside space-y-1 text-xs text-slate-800 pl-1">
                 <li>Open File Explorer and navigate to the Desktop.</li>
                 <li>Create a main folder named: <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">ICT_LAB1_Lastname_Firstname</code></li>
                 <li>Inside the main folder, create three subfolders: <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">DOCUMENT</code>, <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">DATA</code>, and <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">SCREENSHOTS</code></li>
@@ -519,9 +519,9 @@ export default function App() {
               </ol>
 
               <div>
-                <label className="block text-xs font-bold text-slate-900 mb-0.5">Answer:</label>
+                <label className="block text-xs font-bold text-slate-900 mb-1">Answer:</label>
                 <AutoTextarea
-                  rows={3}
+                  minRows={3}
                   value={labState.answers.activity1}
                   onChange={(e) => handleAnswerChange('activity1', e.target.value)}
                 />
@@ -530,16 +530,16 @@ export default function App() {
           </section>
 
           {/* Page 2 Footer */}
-          <div className="border-t border-slate-300 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          <div className="border-t border-slate-300 pt-2.5 flex items-center justify-between text-[11px] text-slate-500 font-mono">
             <span>ICT Lab 1 • Maritime Information Systems</span>
-            <span>Page 2 of 5</span>
+            <span>Page 2 of 6</span>
           </div>
         </div>
 
         {/* ========================================================================= */}
         {/* PAGE 3: Activity 2 – Preparing a Shipboard Document                       */}
         {/* ========================================================================= */}
-        <div className="lab-page-container print-page-break mb-8 pb-4 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
+        <div className="lab-page-container print-page-break mb-10 pb-6 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
           <div className="flex items-center justify-between text-xs font-bold text-slate-800 border-b border-slate-900 pb-1 mb-3">
             <span className="tracking-wide">ICT – Software Applications & Network Systems</span>
             <span className="tracking-wide">BSMT</span>
@@ -547,7 +547,7 @@ export default function App() {
 
           {/* Section 6: Activity 2 – Preparing a Shipboard Document */}
           <section className="mb-4">
-            <div className="border-b-2 border-slate-900 pb-0.5 mb-2.5 flex items-center justify-between">
+            <div className="border-b-2 border-slate-900 pb-1 mb-2.5 flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
                 6. Activity 2 – Preparing a Shipboard Document
               </h3>
@@ -603,9 +603,9 @@ export default function App() {
                 <li>Why should a shipboard document be easy for another person to read?</li>
               </ol>
               <div>
-                <label className="block text-xs font-bold text-slate-900 mb-0.5">Answer:</label>
+                <label className="block text-xs font-bold text-slate-900 mb-1">Answer:</label>
                 <AutoTextarea
-                  rows={3}
+                  minRows={3}
                   value={labState.answers.activity2}
                   onChange={(e) => handleAnswerChange('activity2', e.target.value)}
                 />
@@ -614,16 +614,16 @@ export default function App() {
           </section>
 
           {/* Page 3 Footer */}
-          <div className="border-t border-slate-300 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          <div className="border-t border-slate-300 pt-2.5 flex items-center justify-between text-[11px] text-slate-500 font-mono">
             <span>ICT Lab 1 • Maritime Information Systems</span>
-            <span>Page 3 of 5</span>
+            <span>Page 3 of 6</span>
           </div>
         </div>
 
         {/* ========================================================================= */}
-        {/* PAGE 4: Activity 3 & Activity 4 (Data Processing & Error Correction)      */}
+        {/* PAGE 4: Activity 3 – Basic Data Processing                                */}
         {/* ========================================================================= */}
-        <div className="lab-page-container print-page-break mb-8 pb-4 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
+        <div className="lab-page-container print-page-break mb-10 pb-6 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
           <div className="flex items-center justify-between text-xs font-bold text-slate-800 border-b border-slate-900 pb-1 mb-3">
             <span className="tracking-wide">ICT – Software Applications & Network Systems</span>
             <span className="tracking-wide">BSMT</span>
@@ -631,76 +631,77 @@ export default function App() {
 
           {/* Section 7: Activity 3 – Basic Data Processing */}
           <section className="mb-4">
-            <div className="border-b-2 border-slate-900 pb-0.5 mb-1.5 flex items-center justify-between">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
-                7. Activity 3 – Basic Data Processing
+            <div className="border-b-2 border-slate-900 pb-1 mb-2.5 flex items-center justify-between">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+                <FileSpreadsheet className="w-4 h-4 text-[#0A2540]" />
+                <span>7. Activity 3 – Basic Data Processing</span>
               </h3>
               <span className="text-[11px] font-semibold text-slate-600">Time Allotment: 50 Minutes</span>
             </div>
 
             {/* 7.1 Procedure */}
-            <div className="mb-1.5">
-              <h4 className="text-xs font-bold text-slate-900 mb-0.5">7.1 Procedure</h4>
-              <ol className="list-decimal list-inside space-y-0.5 text-xs text-slate-800 pl-1">
+            <div className="mb-2">
+              <h4 className="text-xs font-bold text-slate-900 mb-1">7.1 Procedure & Requirements</h4>
+              <ol className="list-decimal list-inside space-y-1 text-xs text-slate-800 pl-1">
                 <li>Open a spreadsheet application and save a blank file in <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">DATA</code> as: <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">Shipboard_Supply_Data</code></li>
-                <li>Input the raw inventory dataset:</li>
+                <li>Input the raw inventory dataset into your spreadsheet table:</li>
               </ol>
 
               {/* Raw dataset reference table */}
-              <div className="my-1 border border-slate-300 rounded-xs overflow-hidden max-w-md">
+              <div className="my-2 border border-slate-300 rounded-xs overflow-hidden max-w-lg">
                 <table className="w-full text-xs text-left border-collapse">
                   <thead>
                     <tr className="bg-slate-100 border-b border-slate-300 font-bold text-slate-900">
-                      <th className="px-2 py-0.5 border-r border-slate-300">Item</th>
-                      <th className="px-2 py-0.5 border-r border-slate-300 text-right">Bridge</th>
-                      <th className="px-2 py-0.5 border-r border-slate-300 text-right">Engine</th>
-                      <th className="px-2 py-0.5 border-r border-slate-300 text-right">Crew</th>
-                      <th className="px-2 py-0.5 text-right">Min</th>
+                      <th className="px-3 py-1 border-r border-slate-300">Item Description</th>
+                      <th className="px-3 py-1 border-r border-slate-300 text-right">Bridge</th>
+                      <th className="px-3 py-1 border-r border-slate-300 text-right">Engine Room</th>
+                      <th className="px-3 py-1 border-r border-slate-300 text-right">Crew Area</th>
+                      <th className="px-3 py-1 text-right">Min Required</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     <tr>
-                      <td className="px-2 py-0.5 font-medium border-r border-slate-200">Printer Paper</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">15</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">20</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">10</td>
-                      <td className="px-2 py-0.5 text-right font-medium">30</td>
+                      <td className="px-3 py-1 font-medium border-r border-slate-200">Printer Paper (Reams)</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">15</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">20</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">10</td>
+                      <td className="px-3 py-1 text-right font-medium">30</td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-0.5 font-medium border-r border-slate-200">USB Drives</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">8</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">12</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">5</td>
-                      <td className="px-2 py-0.5 text-right font-medium">20</td>
+                      <td className="px-3 py-1 font-medium border-r border-slate-200">USB Flash Drives</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">8</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">12</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">5</td>
+                      <td className="px-3 py-1 text-right font-medium">20</td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-0.5 font-medium border-r border-slate-200">Mouse</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">4</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">6</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">3</td>
-                      <td className="px-2 py-0.5 text-right font-medium">8</td>
+                      <td className="px-3 py-1 font-medium border-r border-slate-200">Optical Mouse</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">4</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">6</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">3</td>
+                      <td className="px-3 py-1 text-right font-medium">8</td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-0.5 font-medium border-r border-slate-200">Keyboard</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">3</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">4</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">2</td>
-                      <td className="px-2 py-0.5 text-right font-medium">5</td>
+                      <td className="px-3 py-1 font-medium border-r border-slate-200">USB Keyboard</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">3</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">4</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">2</td>
+                      <td className="px-3 py-1 text-right font-medium">5</td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-0.5 font-medium border-r border-slate-200">LAN Cable</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">10</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">15</td>
-                      <td className="px-2 py-0.5 text-right border-r border-slate-200">8</td>
-                      <td className="px-2 py-0.5 text-right font-medium">20</td>
+                      <td className="px-3 py-1 font-medium border-r border-slate-200">LAN Cable (Meters)</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">10</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">15</td>
+                      <td className="px-3 py-1 text-right border-r border-slate-200">8</td>
+                      <td className="px-3 py-1 text-right font-medium">20</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <ol start={3} className="list-decimal list-inside space-y-0.5 text-xs text-slate-800 pl-1">
-                <li>Add column <strong className="font-semibold text-slate-900">TOTAL</strong> using <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">=SUM(Bridge:Crew Area)</code></li>
-                <li>Add column <strong className="font-semibold text-slate-900">STATUS</strong> displaying <strong className="font-semibold text-emerald-800">SUFFICIENT</strong> (if Total ≥ Min) or <strong className="font-semibold text-rose-800">LOW</strong>.</li>
+              <ol start={3} className="list-decimal list-inside space-y-1 text-xs text-slate-800 pl-1 mt-1">
+                <li>Calculate <strong className="font-semibold text-slate-900">TOTAL</strong> using the dynamic formula: <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">=SUM(Bridge:Crew Area)</code></li>
+                <li>Calculate <strong className="font-semibold text-slate-900">STATUS</strong> displaying <strong className="font-semibold text-emerald-800">SUFFICIENT</strong> (if Total ≥ Min Required) or <strong className="font-semibold text-rose-800">LOW</strong>.</li>
               </ol>
             </div>
 
@@ -716,7 +717,7 @@ export default function App() {
 
             {/* 7.2 Screenshot 3 – Processed Data */}
             <div className="mb-2">
-              <h4 className="text-xs font-bold text-slate-900 mb-0.5">7.2 Screenshot 3 – Processed Data</h4>
+              <h4 className="text-xs font-bold text-slate-900 mb-1">7.2 Screenshot 3 – Processed Data</h4>
               <ScreenshotUploader
                 id="screenshot-act3"
                 title="Screenshot 3 – Processed Data"
@@ -729,21 +730,38 @@ export default function App() {
             </div>
           </section>
 
+          {/* Page 4 Footer */}
+          <div className="border-t border-slate-300 pt-2.5 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+            <span>ICT Lab 1 • Maritime Information Systems</span>
+            <span>Page 4 of 6</span>
+          </div>
+        </div>
+
+        {/* ========================================================================= */}
+        {/* PAGE 5: Activity 4 – Find and Correct the Problem                         */}
+        {/* ========================================================================= */}
+        <div className="lab-page-container print-page-break mb-10 pb-6 border-b border-slate-200 print:border-none print:mb-0 print:pb-0">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-800 border-b border-slate-900 pb-1 mb-3">
+            <span className="tracking-wide">ICT – Software Applications & Network Systems</span>
+            <span className="tracking-wide">BSMT</span>
+          </div>
+
           {/* Section 8: Activity 4 – Find and Correct the Problem */}
-          <section className="mb-2">
-            <div className="border-b-2 border-slate-900 pb-0.5 mb-1.5 flex items-center justify-between">
-              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
-                8. Activity 4 – Find and Correct the Problem
+          <section className="mb-4">
+            <div className="border-b-2 border-slate-900 pb-1 mb-2.5 flex items-center justify-between">
+              <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-amber-600" />
+                <span>8. Activity 4 – Find and Correct the Problem</span>
               </h3>
               <span className="text-[11px] font-semibold text-slate-600">Time Allotment: 25 Minutes</span>
             </div>
 
             {/* 8.1 Procedure */}
-            <div className="mb-1.5">
-              <h4 className="text-xs font-bold text-slate-900 mb-0.5">8.1 Procedure</h4>
-              <ol className="list-decimal list-inside space-y-0.5 text-xs text-slate-800 pl-1">
+            <div className="mb-2">
+              <h4 className="text-xs font-bold text-slate-900 mb-1">8.1 Procedure</h4>
+              <ol className="list-decimal list-inside space-y-1 text-xs text-slate-800 pl-1">
                 <li>Open the instructor-provided file containing pre-set formula errors.</li>
-                <li>Locate incorrect formulas, correct them, and re-verify calculations.</li>
+                <li>Locate incorrect formulas, correct them, and re-verify calculations across all rows.</li>
                 <li>Save fixed spreadsheet as: <code className="bg-slate-100 px-1 py-0.5 rounded font-mono font-bold text-[#0A2540]">Shipboard_Supply_Data_Checked</code></li>
               </ol>
             </div>
@@ -759,8 +777,8 @@ export default function App() {
             </div>
 
             {/* 8.2 Screenshot 4 – Corrected Data */}
-            <div className="mb-2">
-              <h4 className="text-xs font-bold text-slate-900 mb-0.5">8.2 Screenshot 4 – Corrected Data</h4>
+            <div className="mb-3">
+              <h4 className="text-xs font-bold text-slate-900 mb-1">8.2 Screenshot 4 – Corrected Data</h4>
               <ScreenshotUploader
                 id="screenshot-act4"
                 title="Screenshot 4 – Corrected Data"
@@ -774,15 +792,15 @@ export default function App() {
 
             {/* 8.3 Problem-Solving Analysis */}
             <div>
-              <h4 className="text-xs font-bold text-slate-900 mb-0.5">8.3 Problem-Solving Analysis</h4>
-              <ol className="list-decimal list-inside space-y-0.5 text-xs text-slate-800 mb-1 pl-1">
+              <h4 className="text-xs font-bold text-slate-900 mb-1">8.3 Problem-Solving Analysis</h4>
+              <ol className="list-decimal list-inside space-y-0.5 text-xs text-slate-800 mb-1.5 pl-1">
                 <li>What error did you locate and what was its root cause?</li>
                 <li>How did you verify that your corrected output was accurate?</li>
               </ol>
               <div>
-                <label className="block text-xs font-bold text-slate-900 mb-0.5">Answer:</label>
+                <label className="block text-xs font-bold text-slate-900 mb-1">Answer:</label>
                 <AutoTextarea
-                  rows={2}
+                  minRows={3}
                   value={labState.answers.activity4}
                   onChange={(e) => handleAnswerChange('activity4', e.target.value)}
                 />
@@ -790,15 +808,15 @@ export default function App() {
             </div>
           </section>
 
-          {/* Page 4 Footer */}
-          <div className="border-t border-slate-300 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          {/* Page 5 Footer */}
+          <div className="border-t border-slate-300 pt-2.5 flex items-center justify-between text-[11px] text-slate-500 font-mono">
             <span>ICT Lab 1 • Maritime Information Systems</span>
-            <span>Page 4 of 5</span>
+            <span>Page 5 of 6</span>
           </div>
         </div>
 
         {/* ========================================================================= */}
-        {/* PAGE 5: Activity 5, Reflection & Performance Evaluation Rubric            */}
+        {/* PAGE 6: Activity 5, Reflection & Performance Evaluation Rubric            */}
         {/* ========================================================================= */}
         <div className="lab-page-container mb-4">
           <div className="flex items-center justify-between text-xs font-bold text-slate-800 border-b border-slate-900 pb-1 mb-3">
@@ -808,7 +826,7 @@ export default function App() {
 
           {/* Section 9: Activity 5 – Final Organization and Verification */}
           <section className="mb-4">
-            <div className="border-b-2 border-slate-900 pb-0.5 mb-1.5 flex items-center justify-between">
+            <div className="border-b-2 border-slate-900 pb-1 mb-2 flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
                 9. Activity 5 – Final Organization and Verification
               </h3>
@@ -816,15 +834,15 @@ export default function App() {
             </div>
 
             {/* 9.1 Directory Structure Check */}
-            <div className="mb-1.5">
-              <h4 className="text-xs font-bold text-slate-900 mb-0.5">9.1 Directory Structure Check</h4>
+            <div className="mb-2">
+              <h4 className="text-xs font-bold text-slate-900 mb-1">9.1 Directory Structure Check</h4>
               {/* Exact Tree Block */}
-              <div className="bg-slate-100 border border-slate-300 rounded p-2 font-mono text-[11px] text-slate-900 leading-tight">
-                <p className="font-bold text-[#0A2540]">ICT_LAB1_Lastname_Firstname</p>
-                <div className="pl-3 pt-1 space-y-0.5">
-                  <p><span className="font-bold text-slate-800">DOCUMENT/</span> ICT_Observation_Lastname</p>
-                  <p><span className="font-bold text-slate-800">DATA/</span> Shipboard_Supply_Data, Shipboard_Supply_Data_Checked</p>
-                  <p><span className="font-bold text-slate-800">SCREENSHOTS/</span> [Screenshot Image Files]</p>
+              <div className="bg-slate-100 border border-slate-300 rounded p-2.5 font-mono text-[11px] text-slate-900 leading-normal">
+                <p className="font-bold text-[#0A2540]">ICT_LAB1_Lastname_Firstname/</p>
+                <div className="pl-3 pt-1 space-y-1">
+                  <p><span className="font-bold text-slate-800">├── DOCUMENT/</span> ICT_Observation_Lastname</p>
+                  <p><span className="font-bold text-slate-800">├── DATA/</span> Shipboard_Supply_Data, Shipboard_Supply_Data_Checked</p>
+                  <p><span className="font-bold text-slate-800">└── SCREENSHOTS/</span> [Screenshot Image Files 1–5]</p>
                 </div>
               </div>
             </div>
@@ -839,8 +857,8 @@ export default function App() {
             </div>
 
             {/* 9.2 Screenshot 5 – Final Folder Verification */}
-            <div className="mb-2">
-              <h4 className="text-xs font-bold text-slate-900 mb-0.5">9.2 Screenshot 5 – Final Folder Verification</h4>
+            <div className="mb-3">
+              <h4 className="text-xs font-bold text-slate-900 mb-1">9.2 Screenshot 5 – Final Folder Verification</h4>
               <ScreenshotUploader
                 id="screenshot-act5"
                 title="Screenshot 5 – Final Folder Verification"
@@ -855,18 +873,18 @@ export default function App() {
 
           {/* Section 10: Laboratory Reflection */}
           <section className="mb-4">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b-2 border-slate-900 pb-0.5 mb-1.5">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide border-b-2 border-slate-900 pb-1 mb-1.5">
               10. Laboratory Reflection
             </h3>
-            <ol className="list-decimal list-inside space-y-0.5 text-xs text-slate-800 mb-1 pl-1">
+            <ol className="list-decimal list-inside space-y-0.5 text-xs text-slate-800 mb-1.5 pl-1">
               <li>What is the core difference between entering raw data and processing data?</li>
               <li>In an actual shipboard scenario, what operational risks arise from submitting incorrect records?</li>
             </ol>
 
             <div>
-              <label className="block text-xs font-bold text-slate-900 mb-0.5">Answer:</label>
+              <label className="block text-xs font-bold text-slate-900 mb-1">Answer:</label>
               <AutoTextarea
-                rows={2}
+                minRows={2}
                 value={labState.answers.reflection}
                 onChange={(e) => handleAnswerChange('reflection', e.target.value)}
               />
@@ -874,17 +892,17 @@ export default function App() {
           </section>
 
           {/* Section 11: Performance Evaluation & Submission Checklist */}
-          <section className="mb-2">
+          <section className="mb-3">
             <ChecklistSection
               checklist={labState.checklist}
               onChange={(newChecklist) => setLabState((prev) => ({ ...prev, checklist: newChecklist }))}
             />
           </section>
 
-          {/* Page 5 Footer */}
-          <div className="border-t border-slate-300 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          {/* Page 6 Footer */}
+          <div className="border-t border-slate-300 pt-2.5 flex items-center justify-between text-[11px] text-slate-500 font-mono">
             <span>ICT Lab 1 • Maritime Information Systems</span>
-            <span>Page 5 of 5</span>
+            <span>Page 6 of 6</span>
           </div>
         </div>
 
