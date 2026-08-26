@@ -13,10 +13,16 @@
 .lab-paper {
   background-color: #FFFFFF;
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.25), 0 2px 6px -1px rgba(0, 0, 0, 0.1);
-  min-height: 297mm;
   width: 100%;
   max-width: 850px;
   margin: 0 auto;
+}
+
+/* Ensure each page container has exact standard A4 proportions */
+.lab-page-container {
+  width: 100%;
+  background-color: #FFFFFF;
+  box-sizing: border-box;
 }
 
 /* Clean Answer Input Focus */
@@ -26,9 +32,14 @@ textarea:focus, input:focus {
 
 /* Print Specific Optimizations */
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   @page {
     size: A4 portrait;
-    margin: 12mm 15mm 15mm 15mm;
+    margin: 8mm 10mm 10mm 10mm;
   }
 
   body {
@@ -47,23 +58,23 @@ textarea:focus, input:focus {
   }
 
   .print-page-break {
-    page-break-after: always;
-    break-after: page;
+    page-break-after: always !important;
+    break-after: page !important;
   }
 
   .avoid-break-inside {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
-  .print\\:hidden,
+  .print\:hidden,
   .print-hidden {
     display: none !important;
   }
 
   /* Make sure inputs and textareas print their text crisply */
   input, textarea, select {
-    border-color: #64748B !important;
+    border-color: #94A3B8 !important;
     background-color: transparent !important;
     color: #000000 !important;
   }
